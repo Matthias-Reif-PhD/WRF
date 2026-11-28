@@ -2278,11 +2278,15 @@ REAL, DIMENSION(8,4)            ::  vprm_par_9, vprm_par_10, vprm_par_11, vprm_p
 
 TYPE(grid_config_rec_type), INTENT(IN) :: config_flags
 
-! Source of truth for these numbers:
-!   WRF_VPRM_inComplexTopo/WRF_VPRM_post/vprm_params_topt_p{10,25,50,75,90}.csv
-!   built by build_member_param_csvs.py from VPRM_tools/topt_percentiles.csv and
-!   param_percentiles.csv. The matching per-channel Topt lives in
-!   module_ghg_fluxes.F (subroutine VPRM, CASE 'VPRM_table_MULTI').
+! Source of truth for these numbers (repo WRF_VPRM_inComplexTopo, WRF_VPRM_post/):
+!   p10/p25/p75/p90: vprm_params_topt_p{10,25,75,90}rt.csv; p50 (ALPS): vprm_params_topt_p50.csv
+!   built by build_member_param_csvs.py. Each member fixes Topt of ENF/DBF/MF/GRA at that
+!   percentile of the per-site means (VPRM_tools/topt_percentiles.csv); PAR0 and lambda
+!   are re-fitted per site-year with that Topt and taken as class medians, as for ALPS.
+!   Written and checked by wrfp_percentile_blocks.py. The matching per-channel Topt lives
+!   in module_ghg_fluxes.F (subroutine VPRM, CASE 'VPRM_table_MULTI').
+!   (Up to v0.4 PAR0/lambda of blocks 9,10,12,13 were not re-fitted but ranked: each taken
+!   at the same percentile of the per-site means of the central fit.)
 ! Rows (DATA fills column-major): 1 = rad0/PAR0, 2 = lambda, 3 = alpha, 4 = RESP0/beta.
 ! Columns: veg class 1-8 = ENF, DBF, MF, SHB, SAV, CRO, GRA, Others.
 ! NOTE: lambda is stored NEGATIVE here (GEE sign convention). VPRM clamps with
@@ -2292,14 +2296,14 @@ TYPE(grid_config_rec_type), INTENT(IN) :: config_flags
 ! with no Topt dependence and are identical across all five.
 
 DATA vprm_table_multi_9 &      ! Topt-percentile ensemble member p10
-     /  124.4662,  168.3405,  216.1074,   363.000,   682.000,   364.288,  200.6365,     0.000, &
-         -0.4737,   -0.3066,   -0.2137,    -0.087,    -0.114,    -0.228,   -0.7818,    -0.000, &
+     /  204.6165,  201.2375,  271.7705,   363.000,   682.000,   364.288,  299.1208,     0.000, &
+         -0.4571,   -0.3319,   -0.2355,    -0.087,    -0.114,    -0.228,   -0.7504,    -0.000, &
            0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
            1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
 
 DATA vprm_table_multi_10 &     ! Topt-percentile ensemble member p25
-     /  143.5824,   181.506,  220.9904,   363.000,   682.000,   364.288,   235.009,     0.000, &
-         -0.4776,   -0.3254,   -0.2523,    -0.087,    -0.114,    -0.228,    -0.816,    -0.000, &
+     /  205.8954,  203.6801,  243.9505,   363.000,   682.000,   364.288,  261.8850,     0.000, &
+         -0.4635,   -0.3281,   -0.2467,    -0.087,    -0.114,    -0.228,   -0.7939,    -0.000, &
            0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
            1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
 
@@ -2310,14 +2314,14 @@ DATA vprm_table_multi_11 &     ! Topt-percentile ensemble member p50 (central, =
            1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
 
 DATA vprm_table_multi_12 &     ! Topt-percentile ensemble member p75
-     /  234.4421,  234.2737,  257.8281,   363.000,   682.000,   364.288,  278.5043,     0.000, &
-         -0.5597,    -0.373,   -0.2731,    -0.087,    -0.114,    -0.228,   -0.8832,    -0.000, &
+     /  181.1233,  168.4094,  210.9496,   363.000,   682.000,   364.288,  232.4092,     0.000, &
+         -0.5205,   -0.4057,   -0.2901,    -0.087,    -0.114,    -0.228,   -0.9128,    -0.000, &
            0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
            1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
 
 DATA vprm_table_multi_13 &     ! Topt-percentile ensemble member p90
-     /  234.7734,  247.8859,  317.7932,   363.000,   682.000,   364.288,  299.4293,     0.000, &
-         -0.5624,   -0.3964,   -0.3037,    -0.087,    -0.114,    -0.228,   -0.9357,    -0.000, &
+     /  162.6590,  162.8759,  211.6801,   363.000,   682.000,   364.288,  232.8181,     0.000, &
+         -0.5756,   -0.4098,   -0.2909,    -0.087,    -0.114,    -0.228,   -0.9185,    -0.000, &
            0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
            1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
 

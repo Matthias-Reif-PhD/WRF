@@ -57,9 +57,19 @@ EBIO_RES_P10  EBIO_RES_P25  EBIO_RES_P50  EBIO_RES_P75  EBIO_RES_P90
 Existing channel names and indices are **unchanged** — the new fields are appended, so
 downstream code reading `EBIO_GEE_2` by name is unaffected.
 
-Parameters come from `WRF_VPRM_post/vprm_params_topt_p{10,25,50,75,90}.csv` in the
-`WRF_VPRM_inComplexTopo` repo. Each member carries a self-consistent (Topt, PAR0, lambda)
-triple — they are coupled by equifinality and must not be varied independently.
+Parameters come from `WRF_VPRM_post/vprm_params_topt_p{10,25,75,90}rt.csv` and
+`vprm_params_topt_p50.csv` (ALPS) in the `WRF_VPRM_inComplexTopo` repo, built by
+`build_member_param_csvs.py`. Each member fixes Topt of ENF/DBF/MF/GRA at that percentile of
+the per-site means; PAR0 and lambda are **re-fitted** per site-year with that Topt and taken as
+class medians (after the R²(NEE) > 0 screening), as for ALPS. Alpha, beta and the other classes
+keep their ALPS values. `WRF_VPRM_post/wrfp_percentile_blocks.py` writes the DATA blocks from
+those tables and checks them (`--check <WRF tree>`).
+
+> **Corrected in `WRF-P-refit` (after v0.4).** Up to v0.4 the PAR0 and lambda of p10/p25/p75/p90
+> were not re-fitted: each was taken at the same percentile of the per-site means of the
+> central fit, ranked separately. That paired a low Topt with a low PAR0, whereas the fit raises
+> PAR0 when Topt is lowered. `EBIO_GEE_P10/P25/P75/P90` of v0.3/v0.4 output carry those ranked
+> sets; `EBIO_GEE_P50` and channels 1–8 are unaffected.
 
 > **`lambda` must be negated when transcribed into the Fortran tables.** The CSVs store a
 > positive light-use efficiency; WRF uses the GEE sign convention and clamps with
