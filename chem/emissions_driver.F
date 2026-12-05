@@ -345,7 +345,7 @@ CONTAINS
       REAL, DIMENSION(8) :: rad_vprm_6,lambda_vprm_6,alpha_vprm_6,resp_vprm_6 !cmr
       REAL, DIMENSION(8) :: rad_vprm_9,lambda_vprm_9,alpha_vprm_9,resp_vprm_9 !cmr Topt percentile p10
       REAL, DIMENSION(8) :: rad_vprm_10,lambda_vprm_10,alpha_vprm_10,resp_vprm_10 !cmr p25
-      REAL, DIMENSION(8) :: rad_vprm_11,lambda_vprm_11,alpha_vprm_11,resp_vprm_11 !cmr p50
+      REAL, DIMENSION(8) :: rad_vprm_11,lambda_vprm_11,alpha_vprm_11,resp_vprm_11 !cmr central member (ALPS)
       REAL, DIMENSION(8) :: rad_vprm_12,lambda_vprm_12,alpha_vprm_12,resp_vprm_12 !cmr p75
       REAL, DIMENSION(8) :: rad_vprm_13,lambda_vprm_13,alpha_vprm_13,resp_vprm_13 !cmr p90
 ! CH4
@@ -1176,7 +1176,7 @@ CONTAINS
                          vprm_in,rad_vprm_11,lambda_vprm_11,       &
                          alpha_vprm_11,resp_vprm_11,               &
                          T2,swdown,                          &
-                         eghg_bio,p_ebio_gee_11,p_ebio_res_11,config_flags) !cmr Topt percentile p50
+                         eghg_bio,p_ebio_gee_11,p_ebio_res_11,config_flags) !cmr Topt ensemble, central member (ALPS)
    CALL VPRM(            ids,ide, jds,jde,                   &
                          ims,ime, jms,jme,                   &
                          its,ite, jts,jte,                   &
