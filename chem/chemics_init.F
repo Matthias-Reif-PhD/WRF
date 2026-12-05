@@ -2278,17 +2278,17 @@ REAL, DIMENSION(8,4)            ::  vprm_par_9, vprm_par_10, vprm_par_11, vprm_p
 
 TYPE(grid_config_rec_type), INTENT(IN) :: config_flags
 
-! Source of truth for these numbers (repo WRF_VPRM_inComplexTopo, WRF_VPRM_post/):
-!   V25_DT (round 3): p10/p25/p75/p90: vprm_params_V25_DT_p{10,25,75,90}.csv; central (ALPS):
-!   vprm_params_V25_DT.csv -- DT partitioning, inverse_norm NNSE weight, class values =
-!   mean of per-site means; written by wrfp_blocks_V25.py (VPRM_CALIB). (V24: vprm_params_topt_pXXrt.csv)
-!   built by build_member_param_csvs.py. Each member fixes Topt of ENF/DBF/MF/GRA at that
-!   percentile of the per-site means (VPRM_tools/topt_percentiles.csv); PAR0 and lambda
-!   are re-fitted per site-year with that Topt and averaged as the mean of the per-site means, as for ALPS.
-!   Written and checked by wrfp_percentile_blocks.py. The matching per-channel Topt lives
-!   in module_ghg_fluxes.F (subroutine VPRM, CASE 'VPRM_table_MULTI').
-!   (Up to v0.4 PAR0/lambda of blocks 9,10,12,13 were not re-fitted but ranked: each taken
-!   at the same percentile of the per-site means of the central fit.)
+! Source of truth for these numbers (repo WRF_VPRM_inComplexTopo v0.5, WRF_VPRM_post/):
+!   calibration V25_DT, vprm_params_V25_DT_p{10,25,75,90}.csv and vprm_params_V25_DT.csv
+!   (central member = ALPS), built by build_param_csv_V25.py and build_member_param_csvs_V25.py
+!   and written into these blocks by wrfp_blocks_V25.py. Each member fixes Topt of
+!   ENF/DBF/MF/GRA at the 10th/25th/75th/90th percentile of the per-site means, the central
+!   member at their mean; PAR0 and lambda are re-fitted per site-year with that Topt, and all
+!   class values are the mean of the per-site means (daytime-partitioned targets, normalized
+!   inverse uncertainty weight). The matching per-channel Topt lives in module_ghg_fluxes.F
+!   (subroutine VPRM, CASE 'VPRM_table_MULTI').
+!   History: up to v0.4 PAR0/lambda of blocks 9,10,12,13 were not re-fitted but ranked (each
+!   taken at the same percentile of the per-site means of the central fit).
 ! Rows (DATA fills column-major): 1 = rad0/PAR0, 2 = lambda, 3 = alpha, 4 = RESP0/beta.
 ! Columns: veg class 1-8 = ENF, DBF, MF, SHB, SAV, CRO, GRA, Others.
 ! NOTE: lambda is stored NEGATIVE here (GEE sign convention). VPRM clamps with

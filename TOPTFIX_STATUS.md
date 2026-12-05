@@ -1,7 +1,8 @@
 # VPRM `Topt` fix and the online Topt-percentile ensemble
 
-Branch `vprm-topt-fix-percentile-ensemble`, tag **`v0.3`**
-(pairs with WPS v0.2; data release: Zenodo record 20395680).
+Introduced in tag `v0.3` (branch `vprm-topt-fix-percentile-ensemble`). The parameter tables of
+channels 9–13 were replaced by the corrected calibration V25_DT in **`v0.5`** (see "Parameters"
+below).
 
 ---
 
@@ -46,8 +47,8 @@ subroutines.
 
 ## The extension: online Topt-percentile ensemble
 
-Five new parallel channels (9–13) carry the p10/p25/p50/p75/p90 Topt-percentile ensemble, so it
-is produced **online in one run** instead of five offline recompute passes:
+Five new parallel channels (9–13) carry the Topt-percentile ensemble (p10, p25, central, p75,
+p90), so it is produced **online in one run** instead of five offline recompute passes:
 
 ```
 EBIO_GEE_P10  EBIO_GEE_P25  EBIO_GEE_P50  EBIO_GEE_P75  EBIO_GEE_P90
@@ -55,21 +56,31 @@ EBIO_RES_P10  EBIO_RES_P25  EBIO_RES_P50  EBIO_RES_P75  EBIO_RES_P90
 ```
 
 Existing channel names and indices are **unchanged** — the new fields are appended, so
-downstream code reading `EBIO_GEE_2` by name is unaffected.
+downstream code reading `EBIO_GEE_2` by name is unaffected. `EBIO_GEE_P50` and `EBIO_RES_P50`
+keep their names but hold the central member (ALPS), whose Topt is the mean of the per-site
+means, not their 50th percentile.
 
-Parameters come from `WRF_VPRM_post/vprm_params_topt_p{10,25,75,90}rt.csv` and
-`vprm_params_topt_p50.csv` (ALPS) in the `WRF_VPRM_inComplexTopo` repo, built by
-`build_member_param_csvs.py`. Each member fixes Topt of ENF/DBF/MF/GRA at that percentile of
-the per-site means; PAR0 and lambda are **re-fitted** per site-year with that Topt and taken as
-class medians (after the R²(NEE) > 0 screening), as for ALPS. Alpha, beta and the other classes
-keep their ALPS values. `WRF_VPRM_post/wrfp_percentile_blocks.py` writes the DATA blocks from
-those tables and checks them (`--check <WRF tree>`).
+### Parameters (v0.5, calibration V25_DT)
 
-> **Corrected in `WRF-P-refit` (after v0.4).** Up to v0.4 the PAR0 and lambda of p10/p25/p75/p90
-> were not re-fitted: each was taken at the same percentile of the per-site means of the
-> central fit, ranked separately. That paired a low Topt with a low PAR0, whereas the fit raises
-> PAR0 when Topt is lowered. `EBIO_GEE_P10/P25/P75/P90` of v0.3/v0.4 output carry those ranked
-> sets; `EBIO_GEE_P50` and channels 1–8 are unaffected.
+Parameters come from `WRF_VPRM_post/vprm_params_V25_DT_p{10,25,75,90}.csv` and
+`vprm_params_V25_DT.csv` (central member = ALPS) in the `WRF_VPRM_inComplexTopo` repo (v0.5),
+built by `build_param_csv_V25.py` and `build_member_param_csvs_V25.py` with `VPRM_CALIB=V25_DT`.
+The fits use the daytime-partitioned GPP and R_eco and weight the residuals with the normalized
+inverse random uncertainty of NEE. The central Topt is the mean of the per-site means
+(16.20 / 23.80 / 19.60 / 18.75 °C for ENF / DBF / MF / GRA); the other members fix Topt at the
+10th, 25th, 75th or 90th percentile of the per-site means. PAR0 and lambda are **re-fitted** per
+site-year with that Topt, and all class values are the mean of the per-site means (after the
+R²(NEE) > 0 screening). Alpha, beta and the CRO column are identical in all five members.
+`WRF_VPRM_post/wrfp_blocks_V25.py` writes the DATA blocks from those tables.
+
+> **Changed in v0.5.** All five channels differ from v0.4, including `EBIO_GEE_P50` and every
+> `EBIO_RES_P*` (alpha and beta changed); channels 1–8 are unchanged. Three errors of the earlier
+> calibration were corrected: (1) up to v0.4 the PAR0 and lambda of p10/p25/p75/p90 were not
+> re-fitted but taken at the same percentile of the per-site means of the central fit, ranked
+> separately, which paired a low Topt with a low PAR0, whereas the fit raises PAR0 when Topt is
+> lowered; (2) the residuals of the objective function were multiplied by the random uncertainty
+> of NEE instead of being weighted with its normalized inverse; (3) the central Topt
+> (16.42 / 23.94 / 19.60 / 18.56 °C) had been set by hand.
 
 > **`lambda` must be negated when transcribed into the Fortran tables.** The CSVs store a
 > positive light-use efficiency; WRF uses the GEE sign convention and clamps with
@@ -103,7 +114,12 @@ recompiled. Plain `./clean` preserves `configure.wrf`, `Registry/Registry` and
 
 ## Validation
 
-Each resolution was cross-validated against an independent offline recomputation of the VPRM
+**v0.5 (V25_DT).** The archived sample day (26–28 July 2012, configuration in
+`test/em_real/namelist.input`) reproduces the offline recomputation of
+`WRF_VPRM_inComplexTopo` v0.5 to within 5·10⁻⁵ % of the maximum GPP in every channel 9–13 at
+54, 27, 9, 3 and 1 km (`WRF_VPRM_post/check_sampleday_V25.py`).
+
+**v0.3.** Each resolution was cross-validated against an independent offline recomputation of the VPRM
 equations (`WRF_VPRM_post/recompute_vprm_fluxes.py`) driven by that run's own archived T2 and
 SWDOWN — a check that is immune to meteorological differences between runs:
 
