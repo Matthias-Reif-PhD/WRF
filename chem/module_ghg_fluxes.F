@@ -219,7 +219,7 @@ CASE ('VPRM_table_MULTI')
    else if (p_ebio_gee_t == p_ebio_gee_10) then
       Topt = (/14.12, 21.28, 17.90, 20.00, 20.23, 22.00, 17.01, 0.000/) !cmr: Topt-percentile ensemble member p25
    else if (p_ebio_gee_t == p_ebio_gee_11) then
-      Topt = (/16.42, 23.94, 19.60, 20.00, 20.23, 22.00, 18.56, 0.000/) !cmr: Topt-percentile ensemble member p50 (central)
+      Topt = (/16.20, 23.80, 19.60, 20.00, 20.23, 22.00, 18.75, 0.000/) !cmr: Topt-percentile ensemble member central (V25_DT, mean of site means)
    else if (p_ebio_gee_t == p_ebio_gee_12) then
       Topt = (/17.45, 25.91, 21.65, 20.00, 20.23, 22.00, 20.85, 0.000/) !cmr: Topt-percentile ensemble member p75
    else if (p_ebio_gee_t == p_ebio_gee_13) then

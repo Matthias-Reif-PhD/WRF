@@ -2279,10 +2279,12 @@ REAL, DIMENSION(8,4)            ::  vprm_par_9, vprm_par_10, vprm_par_11, vprm_p
 TYPE(grid_config_rec_type), INTENT(IN) :: config_flags
 
 ! Source of truth for these numbers (repo WRF_VPRM_inComplexTopo, WRF_VPRM_post/):
-!   p10/p25/p75/p90: vprm_params_topt_p{10,25,75,90}rt.csv; p50 (ALPS): vprm_params_topt_p50.csv
+!   V25_DT (round 3): p10/p25/p75/p90: vprm_params_V25_DT_p{10,25,75,90}.csv; central (ALPS):
+!   vprm_params_V25_DT.csv -- DT partitioning, inverse_norm NNSE weight, class values =
+!   mean of per-site means; written by wrfp_blocks_V25.py (VPRM_CALIB). (V24: vprm_params_topt_pXXrt.csv)
 !   built by build_member_param_csvs.py. Each member fixes Topt of ENF/DBF/MF/GRA at that
 !   percentile of the per-site means (VPRM_tools/topt_percentiles.csv); PAR0 and lambda
-!   are re-fitted per site-year with that Topt and taken as class medians, as for ALPS.
+!   are re-fitted per site-year with that Topt and averaged as the mean of the per-site means, as for ALPS.
 !   Written and checked by wrfp_percentile_blocks.py. The matching per-channel Topt lives
 !   in module_ghg_fluxes.F (subroutine VPRM, CASE 'VPRM_table_MULTI').
 !   (Up to v0.4 PAR0/lambda of blocks 9,10,12,13 were not re-fitted but ranked: each taken
@@ -2295,35 +2297,35 @@ TYPE(grid_config_rec_type), INTENT(IN) :: config_flags
 ! Only t_opt, PAR0 and lambda vary between members; alpha/beta are Reco parameters
 ! with no Topt dependence and are identical across all five.
 
-DATA vprm_table_multi_9 &      ! Topt-percentile ensemble member p10
-     /  204.6165,  201.2375,  271.7705,   363.000,   682.000,   364.288,  299.1208,     0.000, &
-         -0.4571,   -0.3319,   -0.2355,    -0.087,    -0.114,    -0.228,   -0.7504,    -0.000, &
-           0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
-           1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
+DATA vprm_table_multi_9 &     ! Topt-percentile ensemble member p10
+     /  214.2371,  268.7707,  271.2199,  363.0000,  682.0000,  382.2653,  280.0874,    0.0000, &
+         -0.4207,   -0.2744,   -0.2304,   -0.0870,   -0.1140,   -0.2370,   -0.7942,    0.0000, &
+          0.2028,    0.2161,    0.1797,    0.0240,    0.0050,    0.1986,    0.3452,    0.0000, &
+          1.3567,    1.0755,    2.5739,    0.0000,    0.0000,    0.9516,    1.3126,    0.0000 /
 
 DATA vprm_table_multi_10 &     ! Topt-percentile ensemble member p25
-     /  205.8954,  203.6801,  243.9505,   363.000,   682.000,   364.288,  261.8850,     0.000, &
-         -0.4635,   -0.3281,   -0.2467,    -0.087,    -0.114,    -0.228,   -0.7939,    -0.000, &
-           0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
-           1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
+     /  210.8374,  269.1789,  257.6675,  363.0000,  682.0000,  382.2653,  261.2894,    0.0000, &
+         -0.4264,   -0.2745,   -0.2398,   -0.0870,   -0.1140,   -0.2370,   -0.8291,    0.0000, &
+          0.2028,    0.2161,    0.1797,    0.0240,    0.0050,    0.1986,    0.3452,    0.0000, &
+          1.3567,    1.0755,    2.5739,    0.0000,    0.0000,    0.9516,    1.3126,    0.0000 /
 
-DATA vprm_table_multi_11 &     ! Topt-percentile ensemble member p50 (central, = V24)
-     /   184.471,   181.506,   228.616,   363.000,   682.000,   364.288,   245.488,     0.000, &
-          -0.501,    -0.373,    -0.266,    -0.087,    -0.114,    -0.228,    -0.836,    -0.000, &
-           0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
-           1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
+DATA vprm_table_multi_11 &     ! Topt-percentile ensemble member central (V25_DT, mean of site means)
+     /  188.5117,  242.3386,  238.6269,  363.0000,  682.0000,  382.2653,  243.2528,    0.0000, &
+         -0.4694,   -0.2988,   -0.2559,   -0.0870,   -0.1140,   -0.2370,   -0.8728,    0.0000, &
+          0.2028,    0.2161,    0.1797,    0.0240,    0.0050,    0.1986,    0.3452,    0.0000, &
+          1.3567,    1.0755,    2.5739,    0.0000,    0.0000,    0.9516,    1.3126,    0.0000 /
 
 DATA vprm_table_multi_12 &     ! Topt-percentile ensemble member p75
-     /  181.1233,  168.4094,  210.9496,   363.000,   682.000,   364.288,  232.4092,     0.000, &
-         -0.5205,   -0.4057,   -0.2901,    -0.087,    -0.114,    -0.228,   -0.9128,    -0.000, &
-           0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
-           1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
+     /  179.3843,  222.5334,  220.8013,  363.0000,  682.0000,  382.2653,  231.5569,    0.0000, &
+         -0.4929,   -0.3252,   -0.2766,   -0.0870,   -0.1140,   -0.2370,   -0.9194,    0.0000, &
+          0.2028,    0.2161,    0.1797,    0.0240,    0.0050,    0.1986,    0.3452,    0.0000, &
+          1.3567,    1.0755,    2.5739,    0.0000,    0.0000,    0.9516,    1.3126,    0.0000 /
 
 DATA vprm_table_multi_13 &     ! Topt-percentile ensemble member p90
-     /  162.6590,  162.8759,  211.6801,   363.000,   682.000,   364.288,  232.8181,     0.000, &
-         -0.5756,   -0.4098,   -0.2909,    -0.087,    -0.114,    -0.228,   -0.9185,    -0.000, &
-           0.175,     0.235,     0.202,     0.024,     0.005,     0.234,     0.390,     0.000, &
-           1.705,     0.887,     2.734,     0.000,     0.000,     1.048,     1.477,     0.000 /
+     /  160.7435,  214.4345,  213.2733,  363.0000,  682.0000,  382.2653,  231.6949,    0.0000, &
+         -0.5558,   -0.3385,   -0.2872,   -0.0870,   -0.1140,   -0.2370,   -0.9234,    0.0000, &
+          0.2028,    0.2161,    0.1797,    0.0240,    0.0050,    0.1986,    0.3452,    0.0000, &
+          1.3567,    1.0755,    2.5739,    0.0000,    0.0000,    0.9516,    1.3126,    0.0000 /
 
 vprm_par_9 =vprm_table_multi_9
 vprm_par_10=vprm_table_multi_10
